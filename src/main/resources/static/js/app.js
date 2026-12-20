@@ -108,6 +108,9 @@ async function route() {
   $('#sidebar').classList.remove('open');
   actions = {};
   view.innerHTML = '<div class="empty">Loading\u2026</div>';
+  view.style.animation = 'none';
+  void view.offsetWidth;
+  view.style.animation = '';
   try {
     await PAGES[page]();
   } catch (e) {
