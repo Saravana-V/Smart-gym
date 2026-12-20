@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Gym Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark">SG</span>
+        <div>
+          <div class="brand-name" id="gym-name">Smart Gym</div>
+          <div class="brand-sub">Management System</div>
+        </div>
+      </div>
+      <nav id="nav">
+        <a href="#dashboard" data-route="dashboard">Dashboard</a>
+        <a href="#members" data-route="members">Members</a>
+        <a href="#plans" data-route="plans">Membership Plans</a>
+        <a href="#payments" data-route="payments">Payments</a>
+        <a href="#attendance" data-route="attendance">Attendance</a>
+        <a href="#trainers" data-route="trainers">Trainers</a>
+        <a href="#workouts" data-route="workouts">Workouts</a>
+        <a href="#reports" data-route="reports">Reports</a>
+        <a href="#notifications" data-route="notifications">Notifications <span class="pill" id="nav-unread" hidden>0</span></a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
+        <h1 id="page-title">Dashboard</h1>
+        <div class="topbar-right">
+          <span class="today" id="today"></span>
+          <a class="bell" href="#notifications" title="Notifications">&#128276;<span class="bell-count" id="bell-count" hidden>0</span></a>
+        </div>
+      </header>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
