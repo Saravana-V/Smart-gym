@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FITNEX Fitness Studio - strength, conditioning, coaching, and community.">
+  <title>FITNEX Fitness Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { fit: { 950:'#0A0A0A', 900:'#111111', 800:'#161616', red:'#DC2626', rose:'#E11D48' } },
+          fontFamily: { display:['Oswald','Impact','sans-serif'], sans:['Inter','system-ui','sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght400;500;600;700&family=Oswald:wght500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-padding-top: 84px; }
+    body { background:#0A0A0A; color:#fff; }
+    ::selection { background:#DC2626; color:white; }
+    .display { font-family:Oswald,Impact,sans-serif; }
+    .hero-bg { background-image:linear-gradient(90deg,rgba(10,10,10,.96) 0%,rgba(10,10,10,.72) 48%,rgba(10,10,10,.28) 100%),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=85'); background-size:cover; background-position:center; }
+    .story-bg { background-image:linear-gradient(90deg,rgba(10,10,10,.88),rgba(10,10,10,.18)),url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=2000&q=85'); background-size:cover; background-position:center; }
+    .glass { background:rgba(22,22,22,.72); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.12); }
+    .card-glow { transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease; }
+    .card-glow:hover { transform:translateY(-8px); border-color:rgba(220,38,38,.55); box-shadow:0 18px 55px rgba(220,38,38,.12); }
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+    .nav-scrolled { background:rgba(10,10,10,.94)!important; backdrop-filter:blur(16px); box-shadow:0 1px rgba(255,255,255,.08); }
+    .grain:after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.045; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+    @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } * { scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <a href="#main" class="fixed left-3 top-3 z-[100] -translate-y-20 rounded bg-white px-4 py-2 text-black focus:translate-y-0">Skip to content</a>
+
+  <header id="navbar" class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-fit-950/80 transition-all">
+    <div class="mx-auto flex h-20 max-w-[1380px] items-center gap-6 px-5 lg:px-8">
+      <a href="#" class="display text-3xl font-bold tracking-wider" aria-label="FITNEX home">FIT<span class="text-fit-red">NEX</span></a>
+      <nav class="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Primary navigation">
+        <a class="text-sm font-semibold text-gray-300 transition hover:text-white" href="#programs">Programs</a>
+        <a class="text-sm font-semibold text-gray-300 transition hover:text-white" href="#coaches">Coaches</a>
+        <a class="text-sm font-semibold text-gray-300 transition hover:text-white" href="#pricing">Pricing</a>
+        <a class="text-sm font-semibold text-gray-300 transition hover:text-white" href="#about">About Us</a>
+        <a class="text-sm font-semibold text-gray-300 transition hover:text-white" href="#contact">Contact</a>
+      </nav>
+      <a href="tel:+15550142468" class="hidden whitespace-nowrap text-sm text-gray-300 xl:block">+1 (555) 014-2468</a>
+      <a href="#contact" class="hidden rounded-sm bg-fit-red px-5 py-3 text-sm font-bold uppercase tracking-wider transition hover:bg-fit-rose hover:shadow-[0_0_25px_rgba(220,38,38,.35)] lg:block">Free Consultation</a>
+      <button id="menuBtn" class="ml-auto grid h-11 w-11 place-items-center rounded border border-white/15 lg:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+        <span class="space-y-1.5"><i class="block h-0.5 w-6 bg-white"></i><i class="block h-0.5 w-6 bg-white"></i><i class="block h-0.5 w-6 bg-white"></i></span>
+      </button>
+    </div>
+    <nav id="mobileMenu" class="hidden border-t border-white/10 bg-fit-950 px-5 py-5 lg:hidden" aria-label="Mobile navigation">
+      <div class="grid gap-1">
+        <a class="rounded px-3 py-3 font-semibold hover:bg-white/5" href="#programs">Programs</a>
+        <a class="rounded px-3 py-3 font-semibold hover:bg-white/5" href="#coaches">Coaches</a>
+        <a class="rounded px-3 py-3 font-semibold hover:bg-white/5" href="#pricing">Pricing</a>
+        <a class="rounded px-3 py-3 font-semibold hover:bg-white/5" href="#about">About Us</a>
+        <a class="rounded px-3 py-3 font-semibold hover:bg-white/5" href="#contact">Contact</a>
+        <a class="mt-3 rounded bg-fit-red px-4 py-3 text-center font-bold" href="#contact">Free Consultation</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero-bg grain relative flex min-h-[760px] items-end overflow-hidden pt-28 md:min-h-screen">
+      <div class="mx-auto grid w-full max-w-[1380px] gap-12 px-5 pb-20 lg:grid-cols-[1fr_340px] lg:px-8 lg:pb-24">
+        <div class="reveal max-w-4xl">
+          <p class="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[.32em] text-gray-300"><span class="h-px w-12 bg-fit-red"></span>FITNEX Fitness Studio</p>
+          <h1 class="display text-5xl font-bold uppercase leading-[.88] sm:text-7xl lg:text-[96px]">Build Your <span class="text-fit-red">Legacy.</span><br>Seize Your Power.</h1>
+          <p class="mt-7 max-w-xl text-base leading-7 text-gray-300 md:text-lg">Precision coaching. Serious training. A community built to push beyond ordinary.</p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a href="#contact" class="rounded-sm bg-fit-red px-7 py-4 text-center text-sm font-bold uppercase tracking-wider transition hover:-translate-y-1 hover:bg-fit-rose hover:shadow-[0_12px_35px_rgba(220,38,38,.38)">Get Started Today</a>
+            <button data-video="teaser" class="rounded-sm border border-white/35 px-7 py-4 text-sm font-bold uppercase tracking-wider transition hover:-translate-y-1 hover:border-white hover:bg-white hover:text-black">Watch Teaser <span aria-hidden="true"> ▶</span></button>
+          </div>
+        </div>
+        <div class="reveal hidden flex-col gap-3 lg:flex">
+          <div class="glass ml-auto w-fit rounded-sm px-5 py-3"><span class="mr-2 text-fit-red">●</span><b>Trending</b> · Hybrid Strength</div>
+          <div class="glass ml-16 w-fit rounded-sm px-5 py-3"><b>4 spots</b> left this week</div>
+          <div class="glass w-fit rounded-sm px-5 py-4"><b class="text-xl">2,000+</b><br><span class="text-sm text-gray-300">Trusted by disciplined members</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="programs" class="border-y border-white/8 bg-fit-900 py-24">
+      <div class="mx-auto max-w-[1380px] px-5 lg:px-8">
+        <div class="reveal mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div><p class="mb-3 text-xs font-bold uppercase tracking-[.28em] text-fit-red">Choose your discipline</p><h2 class="display text-5xl font-bold uppercase md:text-6xl">Built for results</h2></div>
+          <p class="max-w-md text-gray-400">Expert-led training formats designed around measurable progress, whether you're chasing strength or endurance.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <article class="card-glow reveal group relative min-h-[390px] overflow-hidden border border-white/10 bg-fit-800">
+            <img class="h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105 group-hover:opacity-80" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=80" alt="Athlete performing strength training">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent"></div><div class="absolute inset-x-0 bottom-0 p-7"><span class="text-xs font-bold uppercase tracking-widest text-fit-red">01 / Strength</span><h3 class="display mt-2 text-3xl uppercase">Strength &amp;<br>Powerlifting</h3></div>
+          </article>
+          <article class="card-glow reveal group relative min-h-[390px] overflow-hidden border border-white/10 bg-fit-800">
+            <img class="h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105 group-hover:opacity-80" src="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=900&q=80" alt="Athlete completing a cardio workout">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent"></div><div class="absolute inset-x-0 bottom-0 p-7"><span class="text-xs font-bold uppercase tracking-widest text-fit-red">02 / Engine</span><h3 class="display mt-2 text-3xl uppercase">HIIT &amp;<br>Cardio</h3></div>
+          </article>
+          <article class="card-glow reveal group relative min-h-[390px] overflow-hidden border border-white/10 bg-fit-800">
+            <img class="h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105 group-hover:opacity-80" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" alt="Personal trainer coaching an athlete">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent"></div><div class="absolute inset-x-0 bottom-0 p-7"><span class="text-xs font-bold uppercase tracking-widest text-fit-red">03 / Focus</span><h3 class="display mt-2 text-3xl uppercase">Personal<br>Training</h3></div>
+          </article>
+          <article class="card-glow reveal group relative min-h-[390px] overflow-hidden border border-white/10 bg-fit-800">
+            <img class="h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105 group-hover:opacity-80" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80" alt="Group fitness class in a gym">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent"></div><div class="absolute inset-x-0 bottom-0 p-7"><span class="text-xs font-bold uppercase tracking-widest text-fit-red">04 / Community</span><h3 class="display mt-2 text-3xl uppercase">Group<br>Classes</h3></div>
+          </article>
+        </div>
+        <div class="mt-12 text-center"><a href="#contact" class="inline-block rounded-sm border border-fit-red px-7 py-4 text-sm font-bold uppercase tracking-wider transition hover:-translate-y-1 hover:bg-fit-red">Get a Free Consultation</a></div>
+      </div>
+    </section>
+
+    <section id="about" class="bg-fit-950 py-20">
+      <div class="mx-auto grid max-w-[1380px] items-center gap-10 px-5 lg:grid-cols-[.95fr_1.05fr] lg:px-8">
+        <div class="reveal relative min-h-[480px] overflow-hidden"><img class="absolute inset-0 h-full w-full object-cover grayscale" src="https://images.unsplash.com/photo-1584863495304-0c3b7ca2ad9f?auto=format&fit=crop&w=1200&q=85" alt="FITNEX athlete training"><div class="absolute inset-0 bg-gradient-to-t from-fit-950 via-transparent to-transparent"></div><div class="absolute bottom-6 left-6 border-l-4 border-fit-red pl-5"><div class="display text-4xl font-bold">NO EXCUSES.</div><div class="text-sm uppercase tracking-widest text-gray-300">Just progress.</div></div></div>
+        <div class="reveal grid grid-cols-2 gap-px overflow-hidden border border-white/10 bg-white/10">
+          <div class="bg-fit-950 p-7 md:p-10"><div class="display text-5xl font-bold text-fit-red md:text-6xl">2,000+</div><div class="mt-2 text-sm uppercase tracking-wider text-gray-400">Active Members</div></div>
+          <div class="bg-fit-950 p-7 md:p-10"><div class="display text-5xl font-bold md:text-6xl">4.9</div><div class="mt-2 text-sm uppercase tracking-wider text-gray-400">Member Rating</div></div>
+          <div class="bg-fit-950 p-7 md:p-10"><div class="display text-5xl font-bold md:text-6xl">12+</div><div class="mt-2 text-sm uppercase tracking-wider text-gray-400">Expert Coaches</div></div>
+          <div class="bg-fit-950 p-7 md:p-10"><div class="display text-5xl font-bold md:text-6xl">6+</div><div class="mt-2 text-sm uppercase tracking-wider text-gray-400">Years Strong</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="coaches" class="bg-fit-900 py-24">
+      <div class="mx-auto max-w-[1380px] px-5 lg:px-8">
+        <div class="reveal mb-12 text-center"><p class="mb-3 text-xs font-bold uppercase tracking-[.28em] text-fit-red">Your corner team</p><h2 class="display text-5xl font-bold uppercase md:text-6xl">Meet the coaches</h2></div>
+        <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="card-glow reveal group overflow-hidden border border-white/10 bg-fit-800"><div class="h-[390px] overflow-hidden"><img class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" src="https://images.unsplash.com/photo-1567013127542-490d757e6349?auto=format&fit=crop&w=800&q=85" alt="Marcus Reid, strength coach"></div><div class="border-t border-fit-red p-5"><h3 class="display text-2xl uppercase">Marcus Reid</h3><p class="text-sm text-gray-400">Strength &amp; Conditioning</p></div></article>
+          <article class="card-glow reveal group overflow-hidden border border-white/10 bg-fit-800"><div class="h-[390px] overflow-hidden"><img class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" src="https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=800&q=85" alt="Sofia Alvarez, performance coach"></div><div class="border-t border-fit-red p-5"><h3 class="display text-2xl uppercase">Sofia Alvarez</h3><p class="text-sm text-gray-400">HIIT &amp; Performance</p></div></article>
+          <article class="card-glow reveal group overflow-hidden border border-white/10 bg-fit-800"><div class="h-[390px] overflow-hidden"><img class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=85" alt="James Okafor, personal trainer"></div><div class="border-t border-fit-red p-5"><h3 class="display text-2xl uppercase">James Okafor</h3><p class="text-sm text-gray-400">Personal Training</p></div></article>
+          <article class="card-glow reveal group overflow-hidden border border-white/10 bg-fit-800"><div class="h-[390px] overflow-hidden"><img class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=85" alt="Lena Müller, group fitness coach"></div><div class="border-t border-fit-red p-5"><h3 class="display text-2xl uppercase">Lena Müller</h3><p class="text-sm text-gray-400">Mobility &amp; Group Fitness</p></div></article>
+        </div>
+        <div class="mt-12 text-center"><a href="#contact" class="inline-block rounded-sm border border-white/30 px-7 py-4 text-sm font-bold uppercase tracking-wider transition hover:border-fit-red hover:bg-fit-red">View All Coaches</a></div>
+      </div>
+    </section>
+
+    <section id="pricing" class="bg-fit-950 py-24">
+      <div class="mx-auto max-w-[1180px] px-5 lg:px-8">
+        <div class="reveal mb-14 text-center"><p class="mb-3 text-xs font-bold uppercase tracking-[.28em] text-fit-red">Simple membership</p><h2 class="display text-5xl font-bold uppercase md:text-6xl">Invest in your power</h2></div>
+        <div class="grid items-stretch gap-5 lg:grid-cols-3">
+          <article class="card-glow reveal border border-white/10 bg-fit-800 p-8"><h3 class="display text-3xl uppercase">Basic</h3><div class="mt-5 border-b border-white/10 pb-6"><span class="display text-6xl font-bold">$29</span><span class="text-gray-400">/mo</span></div><ul class="my-7 space-y-4 text-sm text-gray-300"><li>✓ Gym floor access</li><li>✓ Locker room access</li><li>✓ Fitness assessment</li><li class="text-gray-600">— Group classes</li></ul><a href="#contact" class="block rounded-sm border border-white/25 py-3 text-center text-sm font-bold uppercase transition hover:bg-white hover:text-black">Choose Basic</a></article>
+          <article class="card-glow reveal relative border-2 border-fit-red bg-fit-800 p-8 shadow-[0_0_50px_rgba(220,38,38,.16)] lg:-translate-y-4"><span class="absolute right-5 top-0 -translate-y-1/2 rounded-sm bg-fit-red px-4 py-2 text-xs font-bold uppercase tracking-wider">Most Popular</span><h3 class="display text-3xl uppercase text-fit-red">Pro</h3><div class="mt-5 border-b border-white/10 pb-6"><span class="display text-6xl font-bold">$59</span><span class="text-gray-400">/mo</span></div><ul class="my-7 space-y-4 text-sm text-gray-300"><li>✓ All Basic benefits</li><li>✓ Unlimited group classes</li><li>✓ Monthly coach review</li><li>✓ Training app access</li></ul><a href="#contact" class="block rounded-sm bg-fit-red py-3 text-center text-sm font-bold uppercase transition hover:bg-fit-rose">Choose Pro</a></article>
+          <article class="card-glow reveal border border-white/10 bg-fit-800 p-8"><h3 class="display text-3xl uppercase">Elite</h3><div class="mt-5 border-b border-white/10 pb-6"><span class="display text-6xl font-bold">$99</span><span class="text-gray-400">/mo</span></div><ul class="my-7 space-y-4 text-sm text-gray-300"><li>✓ All Pro benefits</li><li>✓ 2 PT sessions monthly</li><li>✓ Nutrition planning</li><li>✓ Priority bookings</li></ul><a href="#contact" class="block rounded-sm border border-white/25 py-3 text-center text-sm font-bold uppercase transition hover:bg-white hover:text-black">Choose Elite</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="story-bg relative min-h-[620px]">
+      <div class="mx-auto flex min-h-[620px] max-w-[1380px] items-center px-5 lg:px-8"><div class="reveal max-w-3xl"><p class="mb-4 text-xs font-bold uppercase tracking-[.28em] text-fit-red">The FITNEX story</p><h2 class="display text-5xl font-bold uppercase leading-none md:text-7xl">This is where champions are made.</h2><button data-video="story" class="mt-9 flex items-center gap-4 text-sm font-bold uppercase tracking-widest"><span class="grid h-16 w-16 place-items-center rounded-full bg-fit-red transition hover:scale-110">▶</span>Watch Our Story</button></div></div>
+    </section>
+
+    <section class="bg-fit-900 py-24">
+      <div class="mx-auto max-w-[1380px] px-5 lg:px-8">
+        <div class="reveal mb-12"><p class="mb-3 text-xs font-bold uppercase tracking-[.28em] text-fit-red">Real people. Real progress.</p><h2 class="display text-5xl font-bold uppercase md:text-6xl">Member stories</h2></div>
+        <div class="grid gap-5 md:grid-cols-2">
+          <blockquote class="card-glow reveal border border-white/10 bg-fit-800 p-7"><div class="mb-5 text-fit-red" aria-label="5 out of 5 stars">★★★★★</div><p class="text-lg leading-8 text-gray-200">“The coaching is precise, the energy is relentless, and I added 30kg to my main lifts in months.”</p><footer class="mt-6 flex items-center justify-between gap-4"><b>Daniel K.</b><span class="text-xs uppercase text-gray-400">Strength &amp; Powerlifting</span></footer></blockquote>
+          <blockquote class="card-glow reveal border border-white/10 bg-fit-800 p-7"><div class="mb-5 text-fit-red" aria-label="5 out of 5 stars">★★★★★</div><p class="text-lg leading-8 text-gray-200">“HIIT at FITNEX is tough without feeling chaotic. Every session is intentional and the community keeps me showing up.”</p><footer class="mt-6 flex items-center justify-between gap-4"><b>Maya R.</b><span class="text-xs uppercase text-gray-400">HIIT &amp; Cardio</span></footer></blockquote>
+          <blockquote class="card-glow reveal border border-white/10 bg-fit-800 p-7"><div class="mb-5 text-fit-red" aria-label="5 out of 5 stars">★★★★★</div><p class="text-lg leading-8 text-gray-200">“My personal trainer rebuilt my routine around my schedule and old injuries. I'm stronger and pain-free.”</p><footer class="mt-6 flex items-center justify-between gap-4"><b>Andre M.</b><span class="text-xs uppercase text-gray-400">Personal Training</span></footer></blockquote>
+          <blockquote class="card-glow reveal border border-white/10 bg-fit-800 p-7"><div class="mb-5 text-fit-red" aria-label="5 out of 5 stars">★★★★★</div><p class="text-lg leading-8 text-gray-200">“Group classes have the right mix of challenge and belonging. It feels like a team, not a membership.”</p><footer class="mt-6 flex items-center justify-between gap-4"><b>Priya S.</b><span class="text-xs uppercase text-gray-400">Group Classes</span></footer></blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="relative overflow-hidden bg-gradient-to-r from-fit-red via-fit-rose to-fit-red py-20">
+      <div class="absolute inset-0 opacity-15 [background-image:linear-gradient(135deg,#fff_1px,transparent_1px)] [background-size:24px_24px]"></div>
+      <div class="reveal relative mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-8 px-5 lg:flex-row lg:items-center lg:px-8"><h2 class="display max-w-4xl text-5xl font-bold uppercase leading-none md:text-7xl">Your strongest self starts here.</h2><a href="mailto:hello@fitnexstudio.com" class="shrink-0 rounded-sm bg-white px-8 py-4 text-sm font-bold uppercase tracking-wider text-black transition hover:-translate-y-1 hover:shadow-2xl">Claim Your Free Session</a></div>
+    </section>
+  </main>
+
+  <footer class="bg-fit-950 py-16">
+    <div class="mx-auto grid max-w-[1380px] gap-12 px-5 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <div><a href="#" class="display text-4xl font-bold">FIT<span class="text-fit-red">NEX</span></a><p class="mt-4 max-w-xs text-sm leading-6 text-gray-400">High-performance training, disciplined coaching, and a community built to endure.</p></div>
+      <div><h3 class="mb-4 font-bold uppercase tracking-wider">Studio Hours</h3><p class="text-sm leading-7 text-gray-400">Mon–Fri: 5am–11pm<br>Sat–Sun: 7am–9pm</p></div>
+      <div><h3 class="mb-4 font-bold uppercase tracking-wider">Visit</h3><address class="text-sm not-italic leading-7 text-gray-400">247 Iron District Blvd<br>Downtown, ST 10001</address></div>
+      <div><h3 class="mb-4 font-bold uppercase tracking-wider">Contact</h3><a class="text-sm text-gray-400 hover:text-white" href="tel:+15550142468">+1 (555) 014-2468</a><br><a class="text-sm text-gray-400 hover:text-white" href="mailto:hello@fitnexstudio.com">hello@fitnexstudio.com</a><div class="mt-5 flex gap-4 text-sm font-bold"><a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="Facebook">FB</a><a href="#" aria-label="YouTube">YT</a></div></div>
+    </div>
+    <div class="mx-auto mt-12 flex max-w-[1380px] flex-col gap-3 border-t border-white/10 px-5 pt-7 text-xs text-gray-500 md:flex-row md:justify-between lg:px-8"><span>© 2026 FITNEX Fitness Studio</span><span>Train hard. Live stronger.</span></div>
+  </footer>
+
+  <div id="videoModal" class="fixed inset-0 z-[70] hidden place-items-center bg-black/85 p-5" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+    <div class="w-full max-w-3xl rounded border border-white/15 bg-fit-800 p-6 shadow-2xl"><div class="mb-5 flex items-center justify-between"><h2 id="videoTitle" class="display text-2xl uppercase">FITNEX Story Teaser</h2><button id="closeModal" class="h-10 w-10 rounded border border-white/15" aria-label="Close video modal">×</button></div><div class="grid aspect-video place-items-center bg-black text-center"><div><div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-fit-red">▶</div><p class="mt-4 text-sm text-gray-400">Studio film placeholder</p></div></div></div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }));
+
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => navbar.classList.toggle('nav-scrolled', window.scrollY > 30), { passive:true });
+
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+    }), { threshold:.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    const modal = document.getElementById('videoModal');
+    const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('grid'); document.getElementById('closeModal').focus(); };
+    const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('grid'); };
+    document.querySelectorAll('[data-video]').forEach(btn => btn.addEventListener('click', openModal));
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+  </script>
+</body>
+</html>
