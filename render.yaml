@@ -1,5 +1,6 @@
 services:
   - type: web
+    plan: free
     name: smart-gym
     runtime: docker
     dockerfilePath: ./Dockerfile
