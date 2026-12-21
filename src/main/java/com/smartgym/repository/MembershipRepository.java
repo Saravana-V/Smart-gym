@@ -5,7 +5,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public interface MembershipRepository extends MongoRepository<Membership, String> {
     List<Membership> findByMemberIdOrderByStartDateDesc(String memberId);

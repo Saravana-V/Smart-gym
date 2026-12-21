@@ -5,7 +5,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public interface NotificationRepository extends MongoRepository<Notification, String> {
     List<Notification> findByStatusAndScheduledDateLessThanEqual(String status, LocalDate date);

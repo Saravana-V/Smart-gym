@@ -21,4 +21,7 @@ public class Member {
     public boolean active = true;
     public String trainerId;
     public String notes;
+    /** Soft deletion preserves historical memberships and other records. */
+    public boolean deleted;
+    public boolean whatsappOptIn;
 }

@@ -37,6 +37,10 @@ public class WhatsAppService {
     private String accessToken;
     @Value("${gym.whatsapp.default-country-code:91}")
     private String defaultCountryCode;
+    @Value("${gym.whatsapp.template-name:}")
+    private String templateName;
+    @Value("${gym.whatsapp.template-language:en}")
+    private String templateLanguage;
 
     public WhatsAppService(ObjectMapper mapper) {
         this.mapper = mapper;
@@ -56,8 +60,16 @@ public class WhatsAppService {
             ObjectNode body = mapper.createObjectNode();
             body.put("messaging_product", "whatsapp");
             body.put("to", normalize(phone));
-            body.put("type", "text");
-            body.putObject("text").put("body", text);
+            if (templateName != null && !templateName.isBlank()) {
+                body.put("type", "template");
+                ObjectNode template = body.putObject("template");
+                template.put("name", templateName);
+                template.putObject("language").put("code",
+                        templateLanguage == null || templateLanguage.isBlank() ? "en" : templateLanguage);
+            } else {
+                body.put("type", "text");
+                body.putObject("text").put("body", text);
+            }
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("https://graph.facebook.com/v20.0/" + phoneNumberId + "/messages"))
@@ -79,7 +91,11 @@ public class WhatsAppService {
     /** Digits only, with the default country code added to 10-digit numbers. */
     String normalize(String phone) {
         String digits = phone == null ? "" : phone.replaceAll("[^0-9]", "");
-        if (digits.length() == 10) digits = defaultCountryCode + digits;
+        if (digits.length() == 10) {
+            String countryCode = defaultCountryCode == null || defaultCountryCode.isBlank()
+                    ? "91" : defaultCountryCode.replaceAll("[^0-9]", "");
+            digits = countryCode + digits;
+        }
         return digits;
     }
 }

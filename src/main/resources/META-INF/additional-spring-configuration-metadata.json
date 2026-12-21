@@ -1,0 +1,15 @@
+{
+  "properties": [
+    {"name":"gym.timezone","type":"java.lang.String","description":"IANA timezone used by gym scheduling.","defaultValue":"Asia/Kolkata"},
+    {"name":"gym.notifications.cron","type":"java.lang.String","description":"Notification cron expression.","defaultValue":"0 0 9 * * *"},
+    {"name":"gym.whatsapp.enabled","type":"java.lang.Boolean","description":"Whether WhatsApp delivery is enabled.","defaultValue":false},
+    {"name":"gym.whatsapp.phone-number-id","type":"java.lang.String","description":"WhatsApp phone number ID."},
+    {"name":"gym.whatsapp.access-token","type":"java.lang.String","description":"WhatsApp access token."},
+    {"name":"gym.whatsapp.default-country-code","type":"java.lang.String","description":"Default country calling code.","defaultValue":"91"},
+    {"name":"gym.whatsapp.template-name","type":"java.lang.String","description":"Approved WhatsApp template name."},
+    {"name":"gym.whatsapp.template-language","type":"java.lang.String","description":"Approved WhatsApp template language.","defaultValue":"en"},
+    {"name":"gym.whatsapp.test-recipient","type":"java.lang.String","description":"Recipient used for authorized live tests."},
+    {"name":"gym.whatsapp.test-enabled","type":"java.lang.Boolean","description":"Enables the authenticated live WhatsApp test endpoint.","defaultValue":false},
+    {"name":"smartgym.setup-token","type":"java.lang.String","description":"One-time first administrator setup token."}
+  ]
+}

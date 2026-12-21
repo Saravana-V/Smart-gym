@@ -114,10 +114,15 @@ public class NotificationService {
 
     // ---------- the daily job ----------
 
-    /** Runs every morning (see gym.notifications.cron) and once when the app starts. */
-    @Scheduled(cron = "${gym.notifications.cron:0 0 8 * * *}", zone = "${gym.timezone:Asia/Kolkata}")
+    /** Runs every minute; settings.notificationTime determines whether this is the gym's run time. */
+    @Scheduled(cron = "0 * * * * *", zone = "${gym.timezone:Asia/Kolkata}")
     public void dailyJob() {
-        processDue(clock.today());
+        NotificationSettings s = settings();
+        String configuredTime = s.notificationTime == null ? "09:00" : s.notificationTime.trim();
+        String currentTime = clock.now().toLocalTime().withSecond(0).withNano(0).toString();
+        if (currentTime.equals(configuredTime) || currentTime.equals(configuredTime + ":00")) {
+            processDue(clock.today());
+        }
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -195,10 +200,23 @@ public class NotificationService {
             String phone = Notification.MANAGER.equals(n.recipientType)
                     ? s.managerPhone
                     : members.findById(n.memberId).map(m -> m.phone).orElse(null);
+            if (Notification.MEMBER.equals(n.recipientType)
+                    && members.findById(n.memberId).map(m -> !m.whatsappOptIn).orElse(true)) {
+                n.whatsappStatus = "SKIPPED";
+                notifications.save(n);
+                return;
+            }
             if (phone == null || phone.isBlank()) {
                 n.whatsappStatus = "SKIPPED";
             } else {
-                n.whatsappStatus = whatsApp.send(phone, n.title + "\n" + n.message) ? "SENT" : "FAILED";
+                boolean sent = whatsApp.send(phone, n.title + "\n" + n.message);
+                n.whatsappStatus = sent ? "SENT" : "FAILED";
+                if (!sent && n.retryCount < 3) {
+                    n.retryCount++;
+                    n.nextRetryDate = clock.today().plusDays(1);
+                    n.status = Notification.PENDING;
+                    n.scheduledDate = n.nextRetryDate;
+                }
             }
         }
         notifications.save(n);

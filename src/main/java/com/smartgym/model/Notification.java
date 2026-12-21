@@ -47,4 +47,6 @@ public class Notification {
     public String whatsappStatus = "NOT_SENT";
     public LocalDateTime createdAt;
     public LocalDateTime sentAt;
+    public int retryCount;
+    public LocalDate nextRetryDate;
 }

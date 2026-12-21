@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,24 +51,41 @@ public class DashboardController {
                 .sorted((a, b) -> a.expiryDate.compareTo(b.expiryDate))
                 .toList();
 
-        LocalDate monthStart = today.withDayOfMonth(1);
-        double monthlyRevenue = payments.findByStatusAndPaidDateBetween(Payment.PAID, monthStart, today)
-                .stream().mapToDouble(p -> p.amount).sum();
+        // Do not rely on a derived Mongo range query here: legacy records and newly written
+        // records can differ in date/BSON representation. Filter actual PAID records in memory.
+        BigDecimal monthlyRevenue = monthlyRevenue(payments.findByStatus(Payment.PAID), today);
         List<Payment> pending = payments.findByStatus(Payment.PENDING);
-        double pendingAmount = pending.stream().mapToDouble(p -> p.amount).sum();
+        BigDecimal pendingAmount = pending.stream()
+                .map(p -> p.amount)
+                .filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("today", today);
         out.put("totalMembers", totalMembers);
         out.put("activeMemberships", activeMemberships);
         out.put("expiredMemberships", expiredMemberships);
-        out.put("monthlyRevenue", Math.round(monthlyRevenue * 100.0) / 100.0);
+        out.put("monthlyRevenue", monthlyRevenue);
         out.put("pendingPaymentsCount", pending.size());
-        out.put("pendingPaymentsAmount", Math.round(pendingAmount * 100.0) / 100.0);
+        out.put("pendingPaymentsAmount", pendingAmount);
         out.put("expiringSoonDays", EXPIRING_SOON_DAYS);
         out.put("expiringSoon", expiringSoon);
         out.put("todayCheckIns", attendance.findByDate(today).size());
         out.put("unreadNotifications", notifications.countByStatusAndReadFalse(Notification.SENT));
         return out;
+    }
+
+    static BigDecimal monthlyRevenue(List<Payment> paidPayments, LocalDate today) {
+        LocalDate monthStart = today.withDayOfMonth(1);
+        return paidPayments.stream()
+                .filter(p -> {
+                    LocalDate revenueDate = p.paidDate != null ? p.paidDate : p.createdDate;
+                    return revenueDate != null
+                            && !revenueDate.isBefore(monthStart)
+                            && !revenueDate.isAfter(today);
+                })
+                .map(p -> p.amount)
+                .filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

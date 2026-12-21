@@ -18,4 +18,8 @@ public class NotificationSettings {
     public int reminderDaysBefore = 2;
     /** Follow-up goes out this many days after expiry (default 4, so 22 Dec -> 26 Dec). */
     public int followUpDaysAfter = 4;
+    public String notificationTime = "09:00";
+    public String gymAddress;
+    public String gymPhone;
+    public String logoUrl;
 }

@@ -4,6 +4,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Collection: memberships. One row per purchase/renewal of a plan by a member. */
@@ -25,7 +26,7 @@ public class Membership {
     /** Last day the membership is valid (inclusive). */
     public LocalDate expiryDate;
     public String status = ACTIVE;
-    public double price;
+    public BigDecimal price;
     public String renewedFromId;
     public LocalDate createdDate;
 }

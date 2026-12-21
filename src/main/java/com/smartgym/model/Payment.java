@@ -4,6 +4,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Collection: payments. PAID rows are money received, PENDING rows are fees still owed. */
@@ -18,7 +19,7 @@ public class Payment {
     public String memberId;
     public String memberName;
     public String membershipId;
-    public double amount;
+    public BigDecimal amount;
     public String status = PAID;
     /** CASH, UPI, CARD, BANK_TRANSFER */
     public String method;
@@ -27,4 +28,6 @@ public class Payment {
     public LocalDate paidDate;
     public LocalDate createdDate;
     public String note;
+    public String parentPaymentId;
+    public Integer instalmentNo;
 }

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /** Plans (/api/plans) and buying / renewing / cancelling memberships (/api/memberships). */
@@ -62,7 +63,8 @@ public class MembershipController {
     private void validate(MembershipPlan p) {
         if (p.name == null || p.name.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plan name is required");
         if (p.durationMonths < 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duration must be at least 1 month");
-        if (p.price < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Price cannot be negative");
+        if (p.price == null || p.price.compareTo(BigDecimal.ZERO) < 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Price cannot be negative");
     }
 
     // ----- memberships -----

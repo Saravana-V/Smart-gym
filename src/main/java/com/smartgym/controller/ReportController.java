@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
@@ -47,26 +48,27 @@ public class ReportController {
     @GetMapping("/revenue")
     public Map<String, Object> revenue(@RequestParam(required = false) Integer year) {
         int y = year != null ? year : clock.today().getYear();
-        double[] totals = new double[12];
+        BigDecimal[] totals = new BigDecimal[12];
+        for (int i = 0; i < totals.length; i++) totals[i] = BigDecimal.ZERO;
         int[] counts = new int[12];
         for (Payment p : payments.findByStatusAndPaidDateBetween(Payment.PAID, LocalDate.of(y, 1, 1), LocalDate.of(y, 12, 31))) {
             int i = p.paidDate.getMonthValue() - 1;
-            totals[i] += p.amount;
+            totals[i] = totals[i].add(p.amount);
             counts[i]++;
         }
         List<Map<String, Object>> months = new ArrayList<>();
-        double total = 0;
+        BigDecimal total = BigDecimal.ZERO;
         for (int i = 0; i < 12; i++) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("month", Month.of(i + 1).getDisplayName(TextStyle.SHORT, Locale.ENGLISH));
-            row.put("revenue", Math.round(totals[i] * 100.0) / 100.0);
+            row.put("revenue", totals[i]);
             row.put("payments", counts[i]);
             months.add(row);
-            total += totals[i];
+            total = total.add(totals[i]);
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("year", y);
-        out.put("total", Math.round(total * 100.0) / 100.0);
+        out.put("total", total);
         out.put("months", months);
         return out;
     }

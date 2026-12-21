@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: smart-gym
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: SPRING_PROFILES_ACTIVE
+        value: "prod"
+      - key: SMARTGYM_SESSION_SECURE
+        value: "true"
+      - key: SMARTGYM_SETUP_TOKEN
+        generateValue: true
+      - key: WHATSAPP_ENABLED
+        value: "false"
+      - key: WHATSAPP_TEST_ENABLED
+        value: "false"

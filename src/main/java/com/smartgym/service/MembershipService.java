@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -24,7 +25,7 @@ public class MembershipService {
         /** Optional. Default: today, or the day after the current membership ends (renewal). */
         public LocalDate startDate;
         /** Optional. Default: the full plan price. Anything less leaves a PENDING balance. */
-        public Double amountPaid;
+        public BigDecimal amountPaid;
         public String method;
         public String note;
     }
@@ -71,16 +72,26 @@ public class MembershipService {
         LocalDate start = req.startDate != null ? req.startDate
                 : (latestExpiry != null ? latestExpiry.plusDays(1) : today);
 
-        double price = plan.price;
-        double paid = req.amountPaid != null ? req.amountPaid : price;
-        if (paid < 0 || paid > price) throw bad("Amount paid must be between 0 and the plan price (" + price + ")");
+        LocalDate expiry = start.plusMonths(plan.durationMonths).minusDays(1);
+        for (Membership existing : memberships.findByMemberIdOrderByStartDateDesc(member.id)) {
+            if (Membership.CANCELLED.equals(existing.status) || Membership.RENEWED.equals(existing.status)) continue;
+            if (!start.isAfter(existing.expiryDate) && !expiry.isBefore(existing.startDate)) {
+                throw bad("Membership period overlaps an existing membership (" +
+                        existing.startDate + " to " + existing.expiryDate + ")");
+            }
+        }
+
+        BigDecimal price = plan.price;
+        BigDecimal paid = req.amountPaid != null ? req.amountPaid : price;
+        if (paid.compareTo(BigDecimal.ZERO) < 0 || paid.compareTo(price) > 0)
+            throw bad("Amount paid must be between 0 and the plan price (" + price + ")");
 
         Membership ms = new Membership();
         ms.memberId = member.id;
         ms.planId = plan.id;
         ms.planName = plan.name;
         ms.startDate = start;
-        ms.expiryDate = start.plusMonths(plan.durationMonths).minusDays(1);
+        ms.expiryDate = expiry;
         ms.price = price;
         ms.status = Membership.ACTIVE;
         ms.renewedFromId = previous != null ? previous.id : null;

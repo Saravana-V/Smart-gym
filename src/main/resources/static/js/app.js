@@ -14,12 +14,34 @@ const isoToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60
 const formData = form => Object.fromEntries(new FormData(form).entries());
 const orNull = v => (v === undefined || v === null || String(v).trim() === '') ? null : String(v).trim();
 
+let csrfPromise;
+async function ensureCsrf() {
+  if (!csrfPromise) {
+    csrfPromise = fetch('/api/auth/csrf', { credentials: 'same-origin' }).then(async res => {
+      if (!res.ok) throw new Error('Unable to start secure session');
+      const token = await res.json();
+      return token;
+    }).catch(error => { csrfPromise = undefined; throw error; });
+  }
+  return csrfPromise;
+}
+
 async function api(method, url, body) {
+  const headers = body !== undefined ? { 'Content-Type': 'application/json' } : {};
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) {
+    const csrf = await ensureCsrf();
+    headers[csrf.headerName] = csrf.token;
+  }
   const res = await fetch(url, {
     method,
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
-    body: body !== undefined ? JSON.stringify(body) : undefined
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    credentials: 'same-origin'
   });
+  if (res.status === 401) {
+    window.location.assign('/login.html');
+    return;
+  }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error((data && data.error) || ('Request failed (' + res.status + ')'));
@@ -236,6 +258,7 @@ async function pageMembers() {
       <div class="field"><label>Emergency contact</label><input name="emergencyContact" value="${esc(m.emergencyContact)}"></div>
     </div>
     <div class="field"><label>Address</label><input name="address" value="${esc(m.address)}"></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="whatsappOptIn" style="width:auto" ${m.whatsappOptIn ? 'checked' : ''}> Member consents to WhatsApp reminders</label>
     <div class="field"><label>Trainer</label>
       <select name="trainerId"><option value="">No trainer</option>${options(trainers.filter(t => t.active), t => t.id, t => t.name, m.trainerId)}</select></div>
     <div class="field"><label>Notes</label><textarea name="notes">${esc(m.notes)}</textarea></div>`;
@@ -245,7 +268,7 @@ async function pageMembers() {
     return {
       name: orNull(d.name), phone: orNull(d.phone), email: orNull(d.email), gender: orNull(d.gender),
       dateOfBirth: orNull(d.dateOfBirth), emergencyContact: orNull(d.emergencyContact), address: orNull(d.address),
-      trainerId: orNull(d.trainerId), notes: orNull(d.notes)
+      trainerId: orNull(d.trainerId), notes: orNull(d.notes), whatsappOptIn: f.elements.whatsappOptIn.checked
     };
   };
 
@@ -267,9 +290,9 @@ async function pageMembers() {
     },
     delete: async ({ id }) => {
       const m = byId(id).member;
-      if (!confirm('Permanently delete ' + m.name + ' and their memberships? Payment and attendance records are kept.\n\nTo keep the history, use Deactivate instead.')) return;
+      if (!confirm('Remove ' + m.name + ' from active management? Membership, payment and attendance history will be kept.')) return;
       await api('DELETE', '/api/members/' + id);
-      toast('Member deleted');
+      toast('Member removed; history kept');
       route();
     },
     renew: ({ id }) => openBuyModal(id),
@@ -442,8 +465,9 @@ async function pagePayments() {
     }),
     pay: ({ id }) => openModal({
       title: 'Mark as paid', submitLabel: 'Mark paid',
-      body: `<div class="field"><label>Payment method</label>${methodSelect}</div>`,
-      onSubmit: async f => { await api('POST', `/api/payments/${id}/pay`, { method: formData(f).method }); toast('Payment received'); route(); }
+      body: `<div class="field"><label>Amount received</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Payment method</label>${methodSelect}</div>`,
+      onSubmit: async f => { const d=formData(f); await api('POST', `/api/payments/${id}/pay`, { method:d.method, amount:Number(d.amount) }); toast('Payment received'); route(); }
     }),
     receipt: async ({ id }) => {
       const w = window.open('', '_blank', 'width=480,height=680');
@@ -718,7 +742,9 @@ async function pageReports() {
   const thisYear = new Date().getFullYear();
   view.innerHTML = `
     <div class="toolbar"><label style="margin:0">Year</label>
-      <select id="rep-year">${[thisYear, thisYear - 1, thisYear - 2].map(y => `<option ${y === reportYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+      <select id="rep-year">${[thisYear, thisYear - 1, thisYear - 2].map(y => `<option ${y === reportYear ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      <a class="btn sm" href="/api/reports/export/payments.xlsx">Excel export</a>
+      <a class="btn sm" href="/api/reports/export/payments.pdf" target="_blank">PDF export</a></div>
     <div class="grid two">
       <div class="card"><h2>Monthly revenue ${rev.year}</h2><div class="muted small">Total ${money(rev.total)}</div>
         ${barChart(rev.months.map(m => m.revenue), rev.months.map(m => m.month), v => money(v))}</div>
@@ -761,16 +787,21 @@ async function pageNotifications() {
         </tbody></table>
         <p class="hint">Renewing cancels all pending reminders. The check runs every morning at 8:00 and whenever the app starts.</p>
         <button class="btn" data-action="run">Run notification check now</button>
+        <button class="btn" data-action="whatsappTest" style="margin-left:8px">Send authorized WhatsApp test</button>
       </div>
       <div class="card">
         <h2>Settings</h2>
         <form id="settings-form" novalidate>
           <div class="field"><label>Gym name</label><input name="gymName" value="${esc(settings.gymName)}"></div>
+          <div class="field"><label>Gym address</label><input name="gymAddress" value="${esc(settings.gymAddress)}"></div>
+          <div class="field"><label>Gym phone</label><input name="gymPhone" value="${esc(settings.gymPhone)}"></div>
+          <div class="field"><label>Logo URL</label><input name="logoUrl" value="${esc(settings.logoUrl)}"></div>
           <div class="field"><label>Manager WhatsApp number</label><input name="managerPhone" value="${esc(settings.managerPhone)}" placeholder="10-digit mobile number"></div>
           <div class="row">
             <div class="field"><label>Reminder (days before expiry)</label><input name="reminderDaysBefore" type="number" min="0" value="${settings.reminderDaysBefore}"></div>
             <div class="field"><label>Follow-up (days after expiry)</label><input name="followUpDaysAfter" type="number" min="2" value="${settings.followUpDaysAfter}"></div>
           </div>
+          <div class="field"><label>Notification time (HH:mm)</label><input name="notificationTime" value="${esc(settings.notificationTime || '09:00')}" pattern="[0-2][0-9]:[0-5][0-9]"></div>
           <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="whatsappEnabled" style="width:auto" ${settings.whatsappEnabled ? 'checked' : ''}> Also send via WhatsApp</label>
           <p class="hint">WhatsApp also needs the API credentials in the server configuration (see README). Changes apply to memberships created from now on.</p>
           <button class="btn primary" type="button" data-action="save">Save settings</button>
@@ -816,13 +847,19 @@ async function pageNotifications() {
       toast(`Done: ${r.sent} sent, ${r.cancelled} cancelled, ${r.membershipsMarkedExpired} marked expired`);
       route();
     },
+    whatsappTest: async () => {
+      if (!confirm('Send a live WhatsApp test to the configured test recipient?')) return;
+      const r = await api('POST', '/api/whatsapp/test');
+      toast(r.sent ? 'Live WhatsApp test sent' : 'WhatsApp test was not sent', !r.sent);
+    },
     save: async () => {
       const f = $('#settings-form');
       const d = formData(f);
       await api('PUT', '/api/notification-settings', {
         gymName: orNull(d.gymName), managerPhone: orNull(d.managerPhone),
         reminderDaysBefore: Number(d.reminderDaysBefore), followUpDaysAfter: Number(d.followUpDaysAfter),
-        whatsappEnabled: f.elements.whatsappEnabled.checked
+        whatsappEnabled: f.elements.whatsappEnabled.checked, notificationTime: orNull(d.notificationTime),
+        gymAddress: orNull(d.gymAddress), gymPhone: orNull(d.gymPhone), logoUrl: orNull(d.logoUrl)
       });
       toast('Settings saved');
       loadGymName();
@@ -846,6 +883,12 @@ async function loadGymName() {
 
 $('#today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 $('#menu-btn').onclick = () => $('#sidebar').classList.toggle('open');
+$('#logout-btn').onclick = async () => {
+  try { await api('POST', '/api/auth/logout'); }
+  finally { window.location.assign('/login.html'); }
+};
 window.addEventListener('hashchange', route);
-loadGymName();
-route();
+ensureCsrf()
+  .then(() => api('GET', '/api/auth/me'))
+  .then(() => { loadGymName(); route(); })
+  .catch(() => window.location.assign('/login.html'));

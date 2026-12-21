@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -40,8 +41,13 @@ public class PaymentController {
 
     /** Body (optional): {"method": "UPI"} */
     @PostMapping("/{id}/pay")
-    public Payment markPaid(@PathVariable String id, @RequestBody(required = false) Map<String, String> body) {
-        return service.markPaid(id, body == null ? null : body.get("method"));
+    public Payment markPaid(@PathVariable String id, @RequestBody(required = false) Map<String, Object> body) {
+        String method = body == null ? null : (String) body.get("method");
+        BigDecimal amount = null;
+        if (body != null && body.get("amount") != null) {
+            amount = new BigDecimal(body.get("amount").toString());
+        }
+        return service.markPaid(id, method, amount);
     }
 
     /** Receipt data (the frontend turns it into a printable page). */

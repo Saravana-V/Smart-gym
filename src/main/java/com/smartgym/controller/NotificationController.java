@@ -103,6 +103,10 @@ public class NotificationController {
         }
         s.reminderDaysBefore = in.reminderDaysBefore;
         s.followUpDaysAfter = in.followUpDaysAfter;
+        s.notificationTime = in.notificationTime;
+        s.gymAddress = in.gymAddress;
+        s.gymPhone = in.gymPhone;
+        s.logoUrl = in.logoUrl;
         return settingsRepo.save(s);
     }
 }

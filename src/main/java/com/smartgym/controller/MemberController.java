@@ -5,7 +5,10 @@ import com.smartgym.model.Member;
 import com.smartgym.model.Membership;
 import com.smartgym.service.MemberService;
 import com.smartgym.service.MembershipService;
+import com.smartgym.service.AuditService;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,15 +18,23 @@ import java.util.List;
 public class MemberController {
     private final MemberService service;
     private final MembershipService membershipService;
+    private final AuditService audit;
 
-    public MemberController(MemberService service, MembershipService membershipService) {
+    public MemberController(MemberService service, MembershipService membershipService, AuditService audit) {
         this.service = service;
         this.membershipService = membershipService;
+        this.audit = audit;
     }
 
     @GetMapping
     public List<MemberView> list() {
         return service.listViews();
+    }
+
+    @GetMapping("/search")
+    public Page<MemberView> search(@RequestParam(required = false, defaultValue = "") String q,
+                                   Pageable pageable) {
+        return service.search(q, pageable);
     }
 
     @GetMapping("/{id}")
@@ -34,12 +45,16 @@ public class MemberController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Member create(@RequestBody Member member) {
-        return service.create(member);
+        Member created = service.create(member);
+        audit.record("CREATE", "MEMBER", created.id, "Created member " + created.name);
+        return created;
     }
 
     @PutMapping("/{id}")
     public Member update(@PathVariable String id, @RequestBody Member member) {
-        return service.update(id, member);
+        Member updated = service.update(id, member);
+        audit.record("UPDATE", "MEMBER", id, "Updated member " + updated.name);
+        return updated;
     }
 
     @PostMapping("/{id}/deactivate")
@@ -56,6 +71,7 @@ public class MemberController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String id) {
         service.delete(id);
+        audit.record("SOFT_DELETE", "MEMBER", id, "Soft-deleted member");
     }
 
     /** Membership history of one member (newest first). */

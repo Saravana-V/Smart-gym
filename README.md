@@ -22,6 +22,44 @@ On first start the app creates the database `smartgym`, three default plans (Mon
 
 Use a different MongoDB with `MONGODB_URI=mongodb://host:27017/smartgym mvn spring-boot:run`. Open the folder in VS Code with the Java Extension Pack to run `SmartGymApplication` directly.
 
+## Render deployment
+
+This Git repository root is the `smart-gym` application directory. It includes
+[render.yaml](render.yaml) and [Dockerfile](Dockerfile).
+
+1. Host MongoDB outside Render, preferably MongoDB Atlas or another reachable managed MongoDB service.
+2. In Render, create a Blueprint from the repository or create a Docker Web Service with:
+   - repository root: repository root (the directory containing `pom.xml`)
+   - Dockerfile path: `Dockerfile`
+   - Docker context: `.`
+3. Set `MONGODB_URI` to the full MongoDB connection string, for example
+   `mongodb+srv://USER:PASSWORD@cluster-host/smartgym?retryWrites=true&w=majority`.
+4. Keep `SMARTGYM_SESSION_SECURE=true` for Render HTTPS.
+5. Set a strong `SMARTGYM_SETUP_TOKEN` for first-admin creation, then remove/rotate it after setup.
+6. Deploy. Render supplies `PORT`; the application uses it through `server.port=${PORT:8080}`.
+
+The application will not start correctly with an unreachable or placeholder `MONGODB_URI`. Render deployment
+requires MongoDB network access from Render and a valid database user/password. Do not commit credentials.
+
+## First administrator setup
+
+The application does not contain a default password. Set a strong, temporary setup token before the first
+local start:
+
+```powershell
+$env:MONGODB_URI="mongodb://localhost:27017/smartgym"
+$env:SMARTGYM_SETUP_TOKEN="<generate-a-random-secret>"
+mvn spring-boot:run
+```
+
+Open `http://localhost:8080/login.html`. Because no administrator exists, the page shows first-admin setup.
+Enter the setup token and choose an admin username and a password of at least 12 characters. Remove
+`SMARTGYM_SETUP_TOKEN` after setup (or leave it unset/rotated) so the setup endpoint cannot be enabled
+again. Sign in from the login page.
+
+For a local-only HTTP session, the default is appropriate. For HTTPS deployments, set
+`SMARTGYM_SESSION_SECURE=true`. Never commit setup tokens or passwords.
+
 ## What is included (in your priority order)
 
 | # | Module | Where |

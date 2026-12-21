@@ -7,6 +7,8 @@ import com.smartgym.repository.NotificationSettingsRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+
 /** On first start, creates the three default plans and the notification settings document. */
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -34,7 +36,7 @@ public class DataSeeder implements CommandLineRunner {
         MembershipPlan p = new MembershipPlan();
         p.name = name;
         p.durationMonths = months;
-        p.price = price;
+        p.price = BigDecimal.valueOf(price);
         p.description = description;
         return p;
     }

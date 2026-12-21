@@ -3,8 +3,10 @@ package com.smartgym.controller;
 import com.smartgym.config.GymClock;
 import com.smartgym.model.Member;
 import com.smartgym.model.WorkoutPlan;
+import com.smartgym.model.WorkoutHistory;
 import com.smartgym.repository.MemberRepository;
 import com.smartgym.repository.WorkoutPlanRepository;
+import com.smartgym.repository.WorkoutHistoryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,11 +20,14 @@ public class WorkoutController {
     private final WorkoutPlanRepository workouts;
     private final MemberRepository members;
     private final GymClock clock;
+    private final WorkoutHistoryRepository history;
 
-    public WorkoutController(WorkoutPlanRepository workouts, MemberRepository members, GymClock clock) {
+    public WorkoutController(WorkoutPlanRepository workouts, MemberRepository members, GymClock clock,
+                             WorkoutHistoryRepository history) {
         this.workouts = workouts;
         this.members = members;
         this.clock = clock;
+        this.history = history;
     }
 
     /** Optional filter: ?memberId=... */
@@ -57,6 +62,23 @@ public class WorkoutController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String id) {
         workouts.delete(find(id));
+    }
+
+    @PostMapping("/{id}/history")
+    @ResponseStatus(HttpStatus.CREATED)
+    public WorkoutHistory logHistory(@PathVariable String id, @RequestBody WorkoutHistory in) {
+        WorkoutPlan plan = find(id);
+        in.workoutPlanId = id;
+        in.memberId = plan.memberId;
+        in.date = in.date != null ? in.date : clock.today();
+        in.completedAt = java.time.LocalDateTime.now();
+        return history.save(in);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<WorkoutHistory> history(@PathVariable String id) {
+        find(id);
+        return history.findByWorkoutPlanIdOrderByCompletedAtDesc(id);
     }
 
     private void apply(WorkoutPlan in, WorkoutPlan w) {

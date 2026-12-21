@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -32,12 +34,12 @@ public class PaymentService {
     }
 
     /** Called when a plan is bought: records what was paid, and what is still owed as PENDING. */
-    public void recordForMembership(Member member, Membership ms, double paid, String method, String note) {
+    public void recordForMembership(Member member, Membership ms, BigDecimal paid, String method, String note) {
         LocalDate today = clock.today();
-        double balance = round(ms.price - paid);
-        if (paid > 0) {
+        BigDecimal balance = money(ms.price.subtract(paid));
+        if (paid.compareTo(BigDecimal.ZERO) > 0) {
             Payment p = base(member, ms.id, today);
-            p.amount = round(paid);
+            p.amount = money(paid);
             p.status = Payment.PAID;
             p.method = cleanMethod(method);
             p.paidDate = today;
@@ -45,7 +47,7 @@ public class PaymentService {
             p.note = note != null ? note : ms.planName + " membership";
             payments.save(p);
         }
-        if (balance > 0) {
+        if (balance.compareTo(BigDecimal.ZERO) > 0) {
             Payment p = base(member, ms.id, today);
             p.amount = balance;
             p.status = Payment.PENDING;
@@ -60,10 +62,11 @@ public class PaymentService {
         if (in.memberId == null) throw bad("memberId is required");
         Member m = members.findById(in.memberId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
-        if (in.amount <= 0) throw bad("Amount must be greater than zero");
+        if (in.amount == null || in.amount.compareTo(BigDecimal.ZERO) <= 0)
+            throw bad("Amount must be greater than zero");
         LocalDate today = clock.today();
         Payment p = base(m, in.membershipId, today);
-        p.amount = round(in.amount);
+        p.amount = money(in.amount);
         p.note = in.note;
         if (Payment.PENDING.equals(in.status)) {
             p.status = Payment.PENDING;
@@ -79,10 +82,35 @@ public class PaymentService {
 
     /** Marks a pending fee as paid and issues a receipt number. */
     public Payment markPaid(String id, String method) {
+        return markPaid(id, method, null);
+    }
+
+    /** Applies a full or partial instalment. Partial instalments create a PAID receipt record. */
+    public Payment markPaid(String id, String method, BigDecimal amount) {
         Payment p = payments.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
         if (Payment.PAID.equals(p.status)) throw bad("This payment is already paid");
+        BigDecimal paidAmount = amount == null ? p.amount : money(amount);
+        if (paidAmount.compareTo(BigDecimal.ZERO) <= 0 || paidAmount.compareTo(p.amount) > 0)
+            throw bad("Instalment amount must be greater than zero and not exceed the pending balance");
         LocalDate today = clock.today();
+        if (paidAmount.compareTo(p.amount) < 0) {
+            BigDecimal remaining = money(p.amount.subtract(paidAmount));
+            p.amount = remaining;
+            payments.save(p);
+
+            Payment instalment = base(members.findById(p.memberId).orElseThrow(() ->
+                            new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found")),
+                    p.membershipId, today);
+            instalment.amount = paidAmount;
+            instalment.status = Payment.PAID;
+            instalment.method = cleanMethod(method);
+            instalment.paidDate = today;
+            instalment.receiptNo = newReceiptNo(today);
+            instalment.note = "Partial payment for " + p.note;
+            instalment.parentPaymentId = p.id;
+            return payments.save(instalment);
+        }
         p.status = Payment.PAID;
         p.method = cleanMethod(method);
         p.paidDate = today;
@@ -124,8 +152,8 @@ public class PaymentService {
         return receipt;
     }
 
-    static double round(double v) {
-        return Math.round(v * 100.0) / 100.0;
+    static BigDecimal money(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 
     private ResponseStatusException bad(String msg) {

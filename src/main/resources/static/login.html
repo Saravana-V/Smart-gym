@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Gym - Manager Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; background: #111827; }
+    .login-card { width: min(420px, calc(100% - 32px)); background: white; border-radius: 18px; padding: 28px; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+    .login-card h1 { margin: 0 0 6px; }
+    .login-card .hint { margin-bottom: 18px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <h1>Smart Gym</h1>
+    <div class="hint">Manager administration</div>
+    <div id="error" class="form-error hidden"></div>
+    <form id="login-form">
+      <div class="field"><label>Username</label><input name="username" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" type="submit" style="width:100%">Sign in</button>
+    </form>
+    <div id="setup-area" class="hidden" style="margin-top:18px">
+      <hr>
+      <h2>First administrator setup</h2>
+      <form id="setup-form">
+        <div class="field"><label>Setup token</label><input name="setupToken" autocomplete="off" required></div>
+        <div class="field"><label>Admin username</label><input name="username" autocomplete="off" required></div>
+        <div class="field"><label>Password (12+ characters)</label><input name="password" type="password" autocomplete="new-password" required></div>
+        <button class="btn" type="submit" style="width:100%">Create administrator</button>
+      </form>
+    </div>
+  </main>
+  <script>
+    let csrf;
+    // Remove cookies written by older login-page versions; Spring will issue a fresh CSRF cookie.
+    document.cookie = 'XSRF-TOKEN=; Path=/; Max-Age=0; SameSite=Lax';
+    async function json(method, url, body, headers = {}) {
+      const res = await fetch(url, {
+        method, headers: { ...(body ? {'Content-Type':'application/json'} : {}), ...headers },
+        body: body ? JSON.stringify(body) : undefined,
+        credentials: 'same-origin'
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.error) || data?.message || `Request failed (${res.status})`);
+      return data;
+    }
+    async function prepareCsrf() {
+      csrf = await json('GET', '/api/auth/csrf');
+    }
+    function error(message) {
+      const el = document.getElementById('error');
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+    prepareCsrf().then(async () => {
+      const status = await json('GET', '/api/auth/status');
+      if (status.setupRequired) document.getElementById('setup-area').classList.remove('hidden');
+    }).catch(e => error(e.message));
+
+    document.getElementById('login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      try {
+        await json('POST', '/api/auth/login', { username: fd.get('username'), password: fd.get('password') },
+          { [csrf.headerName]: csrf.token });
+        location.href = '/';
+      } catch (e) { error(e.message); }
+    });
+    document.getElementById('setup-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      try {
+        await json('POST', '/api/auth/setup',
+          { username: fd.get('username'), password: fd.get('password') },
+          { [csrf.headerName]: csrf.token, 'X-Setup-Token': fd.get('setupToken') });
+        document.getElementById('setup-area').classList.add('hidden');
+        error('Administrator created. Sign in above.');
+        document.getElementById('error').style.background = '#dcfce7';
+        document.getElementById('error').style.color = '#15803d';
+      } catch (e) { error(e.message); }
+    });
+  </script>
+</body>
+</html>
